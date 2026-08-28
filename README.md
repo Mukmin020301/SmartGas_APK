@@ -1,4 +1,4 @@
-# 📱 SmartGas APK Rebuild & Version Control Repository
+# SmartGas APK Rebuild & Version Control Repository
 
 [![Build Status](https://img.shields.io/badge/Status-Active%20Production-success)](https://github.com/Mukmin020301/SmartGas_APK)
 [![Firmware Link](https://img.shields.io/badge/Firmware-v3.4.5-blue)](https://github.com/Mukmin020301/SmartGas_Firmware)
@@ -8,7 +8,7 @@ This repository contains the full reverse-engineered, decompiled, patched, and r
 
 ---
 
-## 📌 Project Architecture & Highlights
+## Project Architecture & Highlights
 
 * **Consumer App (`SmartGas_Consumer_Updated.apk`):**  
   Mobile client app for SmartGas end-users to check credit balance, top up gas via PayGOPS / DirectPay integration, and monitor usage statistics.
@@ -19,7 +19,7 @@ This repository contains the full reverse-engineered, decompiled, patched, and r
 
 ---
 
-## 📂 Repository Structure
+## Repository Structure
 
 ```
 .
@@ -41,7 +41,7 @@ This repository contains the full reverse-engineered, decompiled, patched, and r
 
 ---
 
-## 📜 Version History & Release Summary
+## Version History & Release Summary
 
 For full detailed release notes, refer to [`versions/VERSION_HISTORY.md`](versions/VERSION_HISTORY.md).
 
@@ -54,7 +54,7 @@ For full detailed release notes, refer to [`versions/VERSION_HISTORY.md`](versio
 
 ---
 
-## 🛠️ Build & Patching Methodology
+## Build & Patching Methodology
 
 1. **Native Page Alignment (4KB):**
    Patched native binary libraries (`libapp.so` inside `lib/arm64-v8a/` and `lib/armeabi-v7a/`) to strictly comply with 4KB page boundary requirements across modern Android 14/15 releases.
@@ -65,7 +65,7 @@ For full detailed release notes, refer to [`versions/VERSION_HISTORY.md`](versio
 
 ---
 
-## 👤 Maintainer
+## Maintainer
 
 * **Developer / Engineer:** Abdul Mukmin
 * **Email:** `mukmin020301@gmail.com`
