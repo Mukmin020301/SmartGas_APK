@@ -1,0 +1,361 @@
+SmartGas Complete System Workflow Documentation
+Document Version: 2.0
+Created: January 2026
+Purpose: End-to-end workflow documentation for SmartGas system - Real-life customer journey
+Table of Contents
+1
+Introduction
+2
+System Components
+3
+Complete Customer Journey
+- Phase 1: Discovery & App Installation
+- Phase 2: Product Purchase & Agent Registration
+- Phase 3: Device Installation & Pairing
+- Phase 4: First Top-up & Usage
+- Phase 5: Ongoing Usage & Management
+4
+Screen-by-Screen Documentation
+5
+Technical Reference
+1. Introduction
+What is SmartGas?
+SmartGas is a prepaid LPG (Liquefied Petroleum Gas) metering system designed for the Ghana market. It works like a prepaid electricity meter but for cooking gas:
+- Pay-As-You-Go: Purchase gas credit in advance
+- Real-time Metering: Tracks actual gas consumption
+- Automatic Control: Valve closes when credit runs out
+- Mobile Management: Monitor and top-up via smartphone app
+Target Market
+- Country: Ghana (West Africa)
+- Currency: Ghana Cedis (GH₵)
+- Pricing: GH₵ 20 per 1 kg of LPG gas
+2. System Components
+a)    What the Customer Needs
+Component
+Description
+How to Get
+SmartGas Mobile App
+Smartphone application for monitoring and payments
+Download free from Google Play Store
+SmartGas Meter Device
+Hardware unit with regulator that attaches to LPG cylinder
+Purchase from SmartGas Agent
+LPG Gas Cylinder
+Standard gas cylinder (3kg, 6kg, or 14.5kg)
+Customer's existing cylinder or purchase new
+PayGOPS Account
+Cloud account for payments and token management
+Created by Agent during registration
+System Architecture
+```
+3. Complete Customer Journey
+This section describes the complete real-life workflow for a new SmartGas customer.
+Phase 1: Discovery & App Installation
+Scenario: A potential customer (let's call her "Ama") hears about SmartGas from a friend and wants to try the prepaid gas system.
+Step 1.1: Download the App
+What Ama does:
+1. Opens Google Play Store on her Android phone
+2. Searches for "SmartGas"
+3. Finds and installs the SmartGas app
+4. Opens the app for the first time
+What happens:
+- App launches and shows the Welcome Screen (first-time user)
+Step 1.2: Welcome Screen (First-Time User)
+Screen: `PermissionsOnboardingScreen`
+Source: `lib/screens/permissions_onboarding_screen.dart`
+Purpose: Explains why permissions are needed before requesting them.
+Permissions Required:
+Permission
+Why Needed
+Required?
+Bluetooth
+To communicate with SmartGas meter via BLE
+Yes
+Location
+Android requires this for Bluetooth scanning
+Yes
+Storage
+To save usage data and receipts
+Optional
+What Ama does:
+1. Reads the permission explanations
+2. Taps "Get Started"
+________________________________________________________________________
+49053754543425
+Step 1.3: Permission Granting Flow
+What happens after tapping "Get Started":
+```
+System dialogs appear:
+1. "Allow SmartGas to access this device's location?" → Ama taps Allow
+2. "Allow SmartGas to access photos and media?" → Ama taps Allow (optional)
+Step 1.4: All Set Screen
+What Ama does:
+- Taps "Continue to App"
+Technical Note:
+// Onboarding flag saved to prevent showing welcome screen again
+SharedPreferences.setBool('onboarding_complete', true);
+Step 1.5: Main Screen (No Device Connected)
+49187104619625Screen: `GasMeterScreen`
+Source: `lib/main.dart`
+Ama now sees the main dashboard, but she doesn't have a SmartGas device yet.
+What Ama sees:
+- Connect button: Red (disconnected) - shows "Connect"
+- Balance: GH₵ 0.00 with "NOT SYNCED" warning
+- Gas Tank Level: 0%
+- Status indicators: All showing "N/A" or "OFF"
+- Status bar: "SGMeter Device Not Found"
+- Guest button: Blinking amber (prompting authentication)
+What Ama realizes:
+> "I need to get the SmartGas device to use this app properly. Let me find an agent."
+Phase 2: Product Purchase & Agent Registration (PayGOPS Platform)
+Scenario: Ama contacts a SmartGas agent to purchase the meter device and register for the service.
+Step 2.1: Finding an Agent
+Ama can find a SmartGas agent through:
+- SmartGas website
+- Phone hotline
+- Referral from friend
+- Local gas distribution center
+Step 2.2: Agent Visits Ama's Home
+What the Agent brings:
+1. SmartGas Meter Device (with serial number, e.g., `OPT-ENVSG05009`)
+2. Laptop/tablet to access PayGOPS platform
+3. Installation tools
+Step 2.3: Agent Login to PayGOPS Platform
+Platform URL: `https://envirofit.paygops.com/`
+What the Agent does:
+1. Login with agent credentials
+2. Navigate to: Sales → Leads
+3. Click "Add Lead"
+Step 2.4: Add Lead - Personal Information
+Screen: Add Lead Form
+Required Fields:
+Field
+Description
+Example
+First Name*
+Customer's first name
+Ama
+Surname*
+Customer's surname
+Serwaa
+Business Name*
+Business or household name
+Ama's Kitchen
+Municipality*
+Location/district
+Kumasi Metropolitan
+GPS Coordinates*
+Customer's location
+6.6885° N, 1.6244° W
+Contact Phone Number
+Click "Add new phone" to add
+233244567890
+Step 2.5: Add Lead - Offer and Device
+Fields:
+Field
+Description
+Example
+Contract Offer
+Pricing plan/offer
+Smartgas1_No installation fee
+Allocated Device
+SmartGas meter serial number
+OPT-ENVSG05009
+Step 2.6: Add Lead - Status Selection
+Lead Status Workflow (PayGOPS Internal):
+Status
+Description
+When to Use
+Incomplete Surveys
+Lead info not complete
+Missing required fields
+Supervisor Engagement required
+Needs supervisor review
+Special cases
+needs offer
+Ready for contract offer
+Normal registration
+verified (restricted)
+Verified but restricted
+Credit check issues
+Future Engagement
+Customer wants to wait
+Not ready to buy now
+Not interested with comment
+Customer declined
+Lost lead
+Agent selects: `needs offer` → Click "Add Lead"
+Step 2.7: System Response - Contract Characteristics
+After clicking "Add Lead", PayGOPS displays:
+✓ LEAD CREATED SUCCESSFULLY
+CONTRACT CHARACTERISTICS
+STATUS CHANGED AUTOMATICALLY
+From: needs offer
+To:   Awaiting Verification
+Key Information Generated:
+Field
+Value
+Description
+Future Reference
+`C39130018`
+Contract Number (customer needs this for payments)
+Reference Pricing
+1.00 Kgs for 20.00 GHS
+GH₵ 20 per kg of LPG
+Total Downpayment
+0.00 GHS
+No upfront payment required
+Initial Term
+Unlimited
+Prepaid, no fixed term
+Status Auto-Change: The system automatically changes status from `needs offer` → `Awaiting Verification`
+Step 2.8: Approval Decision
+System prompts Agent to complete Approval Decision:
+Available Decisions:
+• Approved for delivery  ◄── Select this
+• Rejected
+• Pending further review
+Agent selects: `Approved for delivery` → Click "Edit Lead"
+==># Step 2.9: Delivery Planning
+System prompts for Delivery Planning:
+Agent enters: Planned delivery date → Click "Save Delivery Date"
+Step 2.10: Register Contract
+Final step - System prompts to Register Contract:
+Agent enters: Notes/remarks → Click "Register Contract"
+Step 2.11: Registration Complete!
+Success popup displayed:
+Registration Summary:
+Item
+Value
+Customer Name
+Ama Serwaa
+Customer ID
+1360
+Device Serial
+OPT-ENVSG05009
+Contract Number
+C39130018
+Initial Credit
+0.00 GHS (needs first payment)
+PayGOPS Lead Registration Workflow Summary
+Important: The device has no credit at this point. Ama needs to make her first payment to add credit.
+Step 2.12: Agent-to-Customer Handoff
+After registration is complete, the Agent needs to share the login details with the customer.
+Details Customer Needs for App Login:
+Information
+Example
+Purpose
+Contract Code
+C39130018
+Unique identifier for payments and login
+Phone Number
+233244567890
+Used with contract code for authentication
+Current Handoff Methods (No SMS Integration Yet):
+AGENT → CUSTOMER HANDOFF
+Option A: Print Receipt
+Option B: WhatsApp Message
+Option C: Manual SMS
+Agent manually types SMS to customer
+"SmartGas Registration Complete!
+Contract: C39130018
+Phone: +233244567890
+Download SmartGas app to manage your gas.
+> FUTURE IMPROVEMENT: Implement automatic SMS integration with PayGOPS platform to send registration details to customer immediately after contract registration. This would eliminate manual handoff and ensure customers always receive their login credentials.
+PayGOPS Lead Registration Workflow Summary
+5114925-25400Phase 3: Device Installation & Pairing
+Scenario: The technician arrives at Ama's home with the SmartGas meter device. Ama already has the SmartGas app installed (from Phase 1) and has received her login credentials from the agent (Contract Code + Phone Number).
+Step 3.1: Physical Installation
+What the Technician does:
+1. Attaches SmartGas meter (with board) to the LPG cylinder regulator
+2. Connects the gas outlet to Ama's stove
+3. Powers on the SmartGas meter device
+4. Tests for gas leaks
+5. Verifies the device is broadcasting BLE signal
+597217532645350Step 3.2: Technician Guides Customer Through App Setup
+Scenario: With the SmartGas meter now physically installed and powered on, the technician guides Ama through connecting her phone to the device.
+Technician says: *"Now let's connect your phone to the SmartGas meter. Open the SmartGas app on your phone."*
+What Ama sees: The main screen showing "SGMeter Device Not Found" - same as Phase 1, Step 1.5
+Technician says: *"Tap the red 'Connect' button to search for your SmartGas meter."*
+52876455295900
+Step 3.3: BLE Device Scanning
+What Ama does:
+1. Taps the "Connect" button (red, showing disconnected)
+Screen: `BluetoothBLEScanScreen`
+Source: `lib/screens/bluetooth_ble_scan_screen.dart`
+> Technical Note: The SmartGas device uses an HM-11 BLE module with default name "HMSoft". The app automatically converts "HMSoft" to "SmartGas" for display. Currently, serial numbers are not broadcast via BLE - only the MAC address is shown.
+> FUTURE IMPROVEMENT: Implement unique device naming (Serial Number)via BLE (e.g., "OPT-ENVSG05002") by configuring the HM-11 module with `AT+NAME` command during manufacturing. This would allow customers to identify their specific device when multiple SmartGas meters are nearby.
+Technician says: *"You should see 'SmartGas' listed here. If there's only one device, that's yours. Tap 'Connect' on it."*
+5. Technical Reference
+5.1 Source Code Locations
+Component
+Path
+Mobile App
+Firmware
+Documentation
+Firmware:
+File
+Purpose
+`main.c`
+Main firmware logic (3,030 lines)
+`uart3.c`
+BLE UART communication
+5.3 Authentication Levels
+Level
+Code
+Access
+Guest
+`G`
+View only, no control
+User
+`U`
+Basic usage, top-up
+Owner
+`O`
+Full control, settings
+Technician
+`T`
+Full control + calibration
+Locked
+`L`
+Device temporarily locked
+5.4 BLE Commands
+Command
+Function
+`u`
+Keep-alive ping
+`T`
+Top-up credit
+`N`
+Set tank capacity
+`k`
+Open valve
+`K`
+Close valve
+`P`
+Set PairKey
+`V`
+Verify PairKey
+Document History
+Version
+Date
+Changes
+1
+Jan 2026
+Initial creation
+2
+Jan 2026
+Restructured as real-life customer journey workflow
+2.1
+Jan 2026
+Updated Phase 2 with actual PayGOPS Lead registration workflow
+2.2
+Jan 2026
+Added Agent-to-Customer handoff process, technician guidance in Phase 3-4, future SMS integration suggestion
+2.3
+Jan 2026
+Corrected BLE scan screen - device shows as "SmartGas" (not serial), user names device on first connect, added future improvement for unique BLE naming
+2.4
+Jan 2026
+Corrected PairKey workflow - Owner CREATES PairKey (not technician), added sharing with family members, added authentication levels table
+This document follows a new customer's complete journey from app installation to daily usage.

@@ -1,0 +1,19 @@
+# Java & Crash logs
+hs_err_pid*.log
+replay_pid*.log
+
+# OS Generated Files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
+*~
+
+# IDE specific files
+.idea/
+.vscode/
+*.iml
